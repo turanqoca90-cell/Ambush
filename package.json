@@ -1,0 +1,14 @@
+{
+  "name": "project-ambush",
+  "version": "0.15.0",
+  "description": "Top-down 3v3 stealth hero team game for phones. One Node file server, no dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true,
+  "license": "UNLICENSED"
+}
