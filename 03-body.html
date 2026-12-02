@@ -1,0 +1,50 @@
+</style>
+</head>
+<body>
+<canvas id="menubg"></canvas>
+<section id="menu" class="screen">
+  <h1><span>PROJECT</span>AMBUSH</h1>
+  <div class="mbtns"><button id="mplay" class="big">Play</button><div class="row"><button id="mshop">Shop</button><button id="mset">Settings</button></div></div>
+  <div class="ver">v0.16.1 test build</div>
+</section>
+<section id="title" class="screen" hidden>
+  <div class="card">
+    <h2>PLAY</h2>
+    <div class="cols">
+      <div class="col">
+        <label>Name <input id="pname" maxlength="12" value="Player" autocomplete="off"></label>
+        <button id="create" class="big">Create Room</button>
+        <div class="row"><input id="code" maxlength="5" placeholder="CODE" autocomplete="off"><button id="join">Join</button></div>
+      </div>
+      <div class="col">
+        <button id="play" class="big">Practice (vs bot)</button>
+        <button id="pchars">Characters</button>
+        <button id="pback">Back</button>
+      </div>
+    </div>
+    <div id="error"></div>
+    <p class="hint" id="phero"></p>
+  </div>
+</section>
+<section id="game" hidden>
+  <canvas id="canvas"></canvas>
+  <button id="fs" title="Fullscreen">&#9974;</button><div id="hud"><div id="hudl"><button id="leave">Leave</button><button id="snd">Sound: on</button></div><div id="squad"></div></div>
+  <div id="banner"></div>
+</section>
+<section id="lobby" hidden>
+  <div id="lbg"><div class="sun"></div><div class="cl c1"></div><div class="cl c2"></div><div class="cl c3"></div><div class="cl c4"></div><svg viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0 200V110Q80 50 170 100T340 90T520 105T700 60T800 95V200Z" fill="#8fdc8f"/><path d="M0 200V150Q120 100 250 145T480 140T680 120T800 140V200Z" fill="#5fc16a"/><path d="M0 200V178Q150 150 300 175T600 172T800 165V200Z" fill="#3fa356"/></svg><svg class="sh" style="left:6%;top:48%" viewBox="-10 -10 20 20"><path d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z" fill="#fff" stroke="#27406b" stroke-width="1.2"/><circle r="1.6" fill="#27406b"/></svg><svg class="sh" style="right:5%;top:42%;animation-delay:-2s" viewBox="-10 -10 20 20"><path d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z" fill="#fff" stroke="#27406b" stroke-width="1.2"/><circle r="1.6" fill="#27406b"/></svg><svg class="sh" style="left:44%;top:12%;animation-delay:-1s" viewBox="-10 -10 20 20"><path d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z" fill="#fff" stroke="#27406b" stroke-width="1.2"/><circle r="1.6" fill="#27406b"/></svg><svg class="sh" style="right:22%;top:64%;animation-delay:-3s" viewBox="-10 -10 20 20"><path d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z" fill="#fff" stroke="#27406b" stroke-width="1.2"/><circle r="1.6" fill="#27406b"/></svg><i class="tw" style="left:20%;top:20%"></i><i class="tw" style="left:70%;top:26%;animation-delay:-.8s"></i><i class="tw" style="left:30%;top:70%;animation-delay:-1.5s"></i><i class="tw" style="left:85%;top:55%;animation-delay:-.3s"></i><i class="tw" style="left:55%;top:80%;animation-delay:-2s"></i></div>
+  <div id="lhead"><button id="lleave">Leave</button><div id="lcode"></div><span></span></div>
+  <div id="lgrid"><div class="side red"><div class="lt">RED TEAM</div><div class="lrow" id="rowA"></div></div><div class="vs">VS</div><div class="side blue"><div class="lt">BLUE TEAM</div><div class="lrow" id="rowB"></div></div></div>
+  <div id="lmsg"></div>
+  <div id="lbot"><button id="lstart" class="big">Start</button><button id="lset">Settings</button></div>
+  <button id="lchars">Characters</button>
+</section>
+<div id="shopp" hidden><div><b>Shop</b><span>Skins and more are coming soon.</span><button id="shclose">Close</button></div></div>
+<div id="chars">
+  <div id="cl" class="cp"><div class="chd"><b id="chtitle">CHARACTERS</b><button id="cx">Close</button></div><div id="cbot" hidden><button id="cmove">Move</button><button id="cdel">Remove AI</button></div><div id="cgrid"></div></div>
+  <div id="cr" class="cp"><div id="cscroll"><div id="chead"><canvas id="cprev" width="240" height="240"></canvas><div><div id="cname"></div><div id="crole"></div><div id="ctag"></div></div></div><div id="cstats"></div><div id="cabs"></div></div><button id="csel" class="big">Select</button></div>
+</div>
+<div id="setp" hidden><div><b>Settings</b><button id="snd2">Sound: on</button><button id="sclose">Close</button></div></div>
+<div id="rotate">Turn your phone sideways to play</div>
+<script>
+const $=id=>document.getElementById(id);
