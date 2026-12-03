@@ -45,6 +45,40 @@ const SND={
   draw:(t,v,p)=>{sfx.tone(t,.5,{f:180,f2:420,type:'sawtooth',vol:.12*v,pan:p});sfx.noise(t,.45,{f:700,f2:1600,q:1.2,vol:.14*v,pan:p})},
   fire:(t,v,p)=>{sfx.noise(t,.3,{f:900,f2:3800,q:2,vol:.45*v,pan:p});sfx.tone(t,.2,{f:420,f2:900,type:'sawtooth',vol:.16*v,pan:p});sfx.noise(t+.05,.2,{f:5000,type:'highpass',vol:.2*v,pan:p})},
   quake:(t,v,p)=>{sfx.tone(t,.6,{f:90,f2:32,type:'sine',vol:.95*v,pan:p});sfx.noise(t,.5,{f:600,f2:120,type:'lowpass',vol:.7*v,pan:p})}};
+// ---- hero voices: each hero's basic attack + abilities get their own sound. Names are wired to events in 08 (and predictAct). ----
+const bowS=k=>(t,v,p)=>{sfx.tone(t,.11+k*.03,{f:260+k*70,f2:110,type:'triangle',vol:(.34+k*.08)*v,pan:p});sfx.noise(t,.1+k*.05,{f:2200+k*900,f2:900,q:1.4,vol:(.3+k*.1)*v,pan:p});if(k>1)sfx.tone(t+.01,.18,{f:90,f2:50,vol:.3*v,pan:p})};
+Object.assign(SND,{
+  // NINJA: light, quick, airy
+  kick:(t,v,p)=>{sfx.noise(t,.08,{f:1500,f2:600,q:1.6,vol:.5*v,pan:p});sfx.tone(t,.07,{f:220,f2:90,type:'triangle',vol:.3*v,pan:p})},
+  shuri:(t,v,p)=>{sfx.tone(t,.14,{f:2600,f2:1500,vol:.16*v,pan:p});sfx.noise(t,.12,{f:6000,f2:3000,type:'highpass',vol:.22*v,pan:p})},
+  // BRUNO: heavy, low, gravelly
+  slam:(t,v,p)=>{sfx.tone(t,.38,{f:120,f2:36,vol:.9*v,pan:p});sfx.noise(t,.28,{f:800,f2:140,type:'lowpass',vol:.7*v,pan:p});sfx.noise(t+.02,.06,{f:2200,type:'highpass',vol:.25*v,pan:p})},
+  rush:(t,v,p)=>{sfx.noise(t,.4,{f:300,f2:900,type:'lowpass',vol:.7*v,pan:p});sfx.tone(t,.35,{f:60,f2:150,type:'sawtooth',vol:.32*v,pan:p});sfx.tone(t+.28,.14,{f:140,f2:50,type:'square',vol:.4*v,pan:p})},
+  stomp:(t,v,p)=>{sfx.tone(t,.5,{f:85,f2:28,vol:.95*v,pan:p});sfx.noise(t,.35,{f:500,f2:100,type:'lowpass',vol:.7*v,pan:p});sfx.noise(t+.06,.3,{f:3000,f2:1200,q:.7,vol:.25*v,pan:p})},
+  // WADE: sharp, wooden, thin whooshes
+  jab:(t,v,p)=>{sfx.noise(t,.1,{f:900,f2:2600,q:4,vol:.5*v,pan:p});sfx.tone(t,.09,{f:520,f2:760,type:'triangle',vol:.2*v,pan:p})},
+  jav:(t,v,p)=>{sfx.noise(t,.24,{f:1100,f2:4200,q:5,vol:.5*v,pan:p});sfx.tone(t,.12,{f:320,f2:190,type:'triangle',vol:.28*v,pan:p})},
+  volley:(t,v,p)=>{for(let i=0;i<5;i++)sfx.noise(t+i*.035,.16,{f:1300+i*350,f2:4500,q:4,vol:.32*v,pan:p});sfx.tone(t,.3,{f:240,f2:140,type:'sawtooth',vol:.2*v,pan:p})},
+  // NURSE: soft chimes
+  tap:(t,v,p)=>{sfx.tone(t,.09,{f:1320,vol:.22*v,pan:p});sfx.tone(t+.04,.12,{f:1980,vol:.14*v,pan:p})},
+  orb:(t,v,p)=>{sfx.tone(t,.22,{f:520,f2:1040,vol:.24*v,pan:p});sfx.tone(t+.05,.2,{f:780,f2:1560,vol:.12*v,pan:p});sfx.noise(t,.2,{f:5000,type:'highpass',vol:.08*v,pan:p})},
+  field:(t,v,p)=>{[392,523,659].forEach((f,i)=>sfx.tone(t+i*.07,.5,{f,type:'triangle',vol:.16*v,pan:p}));sfx.noise(t,.5,{f:1500,f2:3500,q:.8,vol:.1*v,pan:p})},
+  // ARCHEON: bow twang (bow1/2/3 = draw level), arrow thunk, leap, big arrow
+  bow1:bowS(0),bow2:bowS(1),bow3:bowS(2),
+  arrowhit:(t,v,p)=>{sfx.tone(t,.1,{f:150,f2:70,type:'triangle',vol:.6*v,pan:p});sfx.noise(t,.05,{f:2600,type:'highpass',vol:.25*v,pan:p})},
+  leap:(t,v,p)=>{sfx.noise(t,.22,{f:500,f2:2400,q:1,vol:.4*v,pan:p});sfx.tone(t,.15,{f:200,f2:420,vol:.12*v,pan:p})},
+  titan:(t,v,p)=>{sfx.noise(t,.8,{f:4500,f2:200,type:'lowpass',vol:.7*v,pan:p});sfx.tone(t,.6,{f:70,f2:230,type:'sawtooth',vol:.35*v,pan:p});sfx.tone(t+.05,.35,{f:140,f2:40,vol:.5*v,pan:p})},
+  // THOR: thunder and metal
+  hamSwing:(t,v,p)=>{sfx.noise(t,.34,{f:180,f2:1100,q:1.2,vol:.7*v,pan:p});sfx.tone(t,.3,{f:100,f2:55,type:'sawtooth',vol:.28*v,pan:p})},
+  punch:(t,v,p)=>{sfx.tone(t,.1,{f:170,f2:70,type:'triangle',vol:.55*v,pan:p});sfx.noise(t,.06,{f:1200,type:'lowpass',vol:.4*v,pan:p})},
+  hamThrow:(t,v,p)=>{sfx.noise(t,.3,{f:500,f2:3800,q:3,vol:.45*v,pan:p});sfx.tone(t,.22,{f:120,f2:480,type:'sawtooth',vol:.25*v,pan:p});for(let i=0;i<3;i++)sfx.noise(t+.04+i*.07,.05,{f:6500,type:'highpass',vol:.3*v,pan:p})},
+  hamHit:(t,v,p)=>{sfx.tone(t,.28,{f:620,f2:560,type:'square',vol:.2*v,pan:p});sfx.tone(t,.22,{f:930,vol:.18*v,pan:p});sfx.tone(t,.2,{f:150,f2:45,type:'triangle',vol:.8*v,pan:p});sfx.noise(t,.07,{f:6000,type:'highpass',vol:.4*v,pan:p})},
+  hamWall:(t,v,p)=>{sfx.tone(t,.5,{f:480,f2:440,type:'square',vol:.18*v,pan:p});sfx.tone(t,.35,{f:100,f2:34,vol:.85*v,pan:p});sfx.noise(t,.2,{f:900,f2:200,type:'lowpass',vol:.6*v,pan:p});sfx.noise(t+.02,.12,{f:7000,type:'highpass',vol:.3*v,pan:p})},
+  hamPick:(t,v,p)=>{sfx.tone(t,.1,{f:420,f2:840,type:'square',vol:.12*v,pan:p});sfx.noise(t+.05,.09,{f:6500,type:'highpass',vol:.3*v,pan:p});sfx.tone(t+.06,.12,{f:1100,type:'triangle',vol:.18*v,pan:p})},
+  recall:(t,v,p)=>{sfx.noise(t,.45,{f:3500,f2:600,q:2,vol:.5*v,pan:p});sfx.tone(t,.4,{f:900,f2:220,type:'sawtooth',vol:.2*v,pan:p});sfx.noise(t+.38,.08,{f:6500,type:'highpass',vol:.4*v,pan:p});sfx.tone(t+.4,.12,{f:600,f2:300,type:'square',vol:.15*v,pan:p})},
+  thorCharge:(t,v,p)=>{sfx.tone(t,1.1,{f:55,f2:380,type:'sawtooth',vol:.3*v,pan:p});sfx.tone(t,1.1,{f:700,f2:3000,type:'square',vol:.07*v,pan:p});sfx.noise(t,1.1,{f:200,f2:1500,q:1,vol:.3*v,pan:p});for(let i=0;i<10;i++)sfx.noise(t+.1+i*.1,.045,{f:5500+Math.random()*2500,type:'highpass',vol:(.12+i*.035)*v,pan:p})},
+  thorStrike:(t,v,p)=>{sfx.noise(t,.09,{f:7000,type:'highpass',vol:.9*v,pan:p});sfx.noise(t,.7,{f:1400,f2:90,type:'lowpass',vol:.8*v,pan:p});sfx.tone(t,.7,{f:75,f2:26,vol:.9*v,pan:p});sfx.tone(t,.2,{f:2200,f2:280,type:'sawtooth',vol:.25*v,pan:p});sfx.noise(t+.12,1.1,{f:420,f2:60,type:'lowpass',vol:.4*v,pan:p});for(let i=0;i<4;i++)sfx.noise(t+.1+i*.06,.05,{f:6000,type:'highpass',vol:.3*v,pan:p})},
+  zapHit:(t,v,p)=>{sfx.noise(t,.1,{f:5000,type:'highpass',vol:.5*v,pan:p});sfx.tone(t,.14,{f:1400,f2:180,type:'square',vol:.2*v,pan:p});sfx.noise(t+.05,.08,{f:6500,type:'highpass',vol:.3*v,pan:p})}});
 function snd(name,x,y){if(!sfx.ok()||!SND[name])return;let v=1,p=0;
   if(x!==undefined&&me){const d=Math.hypot(x-me.x,y-me.y);v=Math.pow(clamp(1-d/700,0,1),1.4);p=clamp((x-me.x)/450,-1,1)*.9;if(v<.02)return}
   try{SND[name](sfx.now(),v,p)}catch{}}
