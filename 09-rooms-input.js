@@ -75,23 +75,24 @@ const aimHome=()=>({x:innerWidth-stickRadius()*2,y:innerHeight-stickRadius()*1.7
 const abilR=()=>stickRadius()*.5,abilHome=()=>({x:aimHome().x-stickRadius()*1.95,y:innerHeight-abilR()*1.7});
 const ab2R=()=>abilR(),ab2Home=()=>({x:abilHome().x-abilR()*2.3,y:abilHome().y-abilR()*1.0}); // plain tap button (second ability)
 const ultR=()=>abilR()*1.05,ultHome=()=>({x:abilHome().x+abilR()*.2,y:abilHome().y-abilR()*2.7});
-function resetInput(){sticks.move.id=sticks.aim.id=sticks.abil.id=null;sticks.move.x=sticks.move.y=sticks.aim.x=sticks.aim.y=sticks.abil.x=sticks.abil.y=0;keys.clear();queuedAttack=null;queuedAbility=null;queuedAb2=false;queuedUlt=false}
+const beginDraw=()=>{if(!me||me.hero!=='archeon'||me.hp<=0||roundFx||drawStart)return;drawStart=performance.now();queuedDraw=true;snd('draw');flushNow()}; // Archeon: pressing attack starts the bow draw, releasing fires
+function resetInput(){sticks.move.id=sticks.aim.id=sticks.abil.id=null;sticks.move.x=sticks.move.y=sticks.aim.x=sticks.aim.y=sticks.abil.x=sticks.abil.y=0;keys.clear();drawStart=0;queuedDraw=false;mouseDraw=false;queuedAttack=null;queuedAbility=null;queuedAb2=false;queuedUlt=false}
 function updateStick(s,e){const r=stickRadius();let dx=(e.clientX-s.ox)/r,dy=(e.clientY-s.oy)/r;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}s.x=dx;s.y=dy}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.slot,.hcard,#lgrid>*,#cgrid>*');if(b){sfx.resume();snd('click')}},true);
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();sfx.resume();{const uh=ultHome();if(Math.hypot(e.clientX-uh.x,e.clientY-uh.y)<=ultR()*1.2){queuedUlt=true;flushNow();return}}
   {const bh=ab2Home();if(Math.hypot(e.clientX-bh.x,e.clientY-bh.y)<=ab2R()*1.2){queuedAb2=true;flushNow();return}}
-  if(e.pointerType==='mouse'){if(e.button===0)queuedAttack=mouseAngle();else if(e.button===2)queuedAbility=mouseAngle();flushNow();return}
+  if(e.pointerType==='mouse'){if(e.button===0){if(me&&me.hero==='archeon'&&me.hp>0){mouseDraw=true;beginDraw();return}queuedAttack=mouseAngle()}else if(e.button===2)queuedAbility=mouseAngle();flushNow();return}
   const ah=abilHome(),onAbil=Math.hypot(e.clientX-ah.x,e.clientY-ah.y)<=abilR()*1.25&&sticks.abil.id===null;
-  const s=onAbil?sticks.abil:e.clientX<innerWidth/2?sticks.move:sticks.aim;if(s.id!==null)return;s.id=e.pointerId;s.ox=e.clientX;s.oy=e.clientY;s.x=s.y=0;s.dragged=false;try{canvas.setPointerCapture(e.pointerId)}catch{}});
+  const s=onAbil?sticks.abil:e.clientX<innerWidth/2?sticks.move:sticks.aim;if(s.id!==null)return;s.id=e.pointerId;s.ox=e.clientX;s.oy=e.clientY;s.x=s.y=0;s.dragged=false;try{canvas.setPointerCapture(e.pointerId)}catch{}if(s===sticks.aim)beginDraw()});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.clientX;mouse.y=e.clientY;return}
   for(const s of[sticks.move,sticks.aim,sticks.abil]){if(s.id!==e.pointerId)continue;updateStick(s,e);if(s!==sticks.move&&Math.hypot(s.x,s.y)>.3)s.dragged=true}});
 function release(e,c){for(const s of[sticks.move,sticks.aim,sticks.abil]){if(s.id!==e.pointerId)continue;
   if(s!==sticks.move&&!c){const q=Math.hypot(s.x,s.y)>.3?Math.atan2(s.y,s.x):!s.dragged?'auto':null;if(q!==null){if(s===sticks.aim)queuedAttack=q;else queuedAbility=q;flushNow()}}
-  s.id=null;s.x=s.y=0}}
-canvas.addEventListener('pointerup',e=>release(e,false));canvas.addEventListener('pointercancel',e=>release(e,true));canvas.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if($('game').hidden)return;keys.add(e.code);if(e.code==='Space'&&!e.repeat){e.preventDefault();queuedAttack='auto'}
+  if(s===sticks.aim)drawStart=0;s.id=null;s.x=s.y=0}}
+canvas.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&mouseDraw){mouseDraw=false;queuedAttack=mouseAngle();drawStart=0;flushNow();return}release(e,false)});canvas.addEventListener('pointercancel',e=>release(e,true));canvas.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if($('game').hidden)return;keys.add(e.code);if(e.code==='Space'&&!e.repeat){e.preventDefault();if(me&&me.hero==='archeon'&&me.hp>0)beginDraw();else queuedAttack='auto'}
   if(e.code==='KeyE'&&!e.repeat)queuedAbility='auto';if(e.code==='KeyQ'&&!e.repeat)queuedUlt=true;if(e.code==='KeyR'&&!e.repeat)queuedAb2=true;if(!e.repeat)flushNow()});
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',resetInput);
+addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space'&&drawStart&&!mouseDraw){queuedAttack='auto';drawStart=0;flushNow()}});addEventListener('blur',resetInput);
 function moveVector(){if(sticks.move.id!==null)return[sticks.move.x,sticks.move.y];
   const x=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),y=(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0),l=Math.hypot(x,y);if(!l)return[0,0];
   const s=keys.has('ShiftLeft')||keys.has('ShiftRight')?.5:1;return[x/l*s,y/l*s]}

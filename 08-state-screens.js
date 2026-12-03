@@ -1,5 +1,5 @@
 // ---- client state: everything below is a VIEW of the Match (local Practice) or of server snapshots (rooms) ----
-let clone=null,ult=0,queuedUlt=false,projs=[],abCd=0,queuedAbility=null,score=[0,0],vf=0,vlast=0,lunge=null,me=null,prevMe=null,bots=[],cooldown=0,effects=[],queuedAttack=null,bannerUntil=0,running=false,roundFx=null;
+let queuedDraw=false,drawStart=0,mouseDraw=false,clone=null,ult=0,queuedUlt=false,projs=[],abCd=0,queuedAbility=null,score=[0,0],vf=0,vlast=0,lunge=null,me=null,prevMe=null,bots=[],cooldown=0,effects=[],queuedAttack=null,bannerUntil=0,running=false,roundFx=null;
 let lm=null,net=false,seq=0,pend=[],traps=[],javs=[],gasList=[],abCd2=0,jv=1,queuedAb2=false,pred2=0,predAb2At=0;const U=new Map();
 let dashHold=0,predSwing=0,predThrow=0,predDash=0,predCdAt=0,predAbAt=0; // own attacks are shown the moment you press (client prediction), the server's copy of the event is skipped
 const units=()=>[me,...bots].filter(u=>u&&u.hp>0);
@@ -55,12 +55,13 @@ function predictAct(k,a,now){if(!net||!me||me.hp<=0||roundFx)return;const hd=her
   else if(k==='b'){if(abCd>.02)return;
     if(me.hero==='brute'){if(me.ds||me.rooted)return;const an=a==='auto'?localAim(CHARGE.dist):a;effects.push({e:'dash',x:me.x,y:me.y,a:an,born:now,life:320});snd('dash');predDash=now;me.ds=1;me.dsn=0;me.sf=an;dashHold=now+600}
     else if(me.hero==='trapper'||me.hero==='thor'){if(!jv)return;snd('throw');predThrow=now}
+    else if(me.hero==='archeon'){snd('fire');predThrow=now}
     else{snd('throw');predThrow=now}
     abCd=hd.ab.cooldown;predAbAt=now}
-  else if(k==='c'){if(abCd2>.02||(me.hero==='thor'&&jv))return;if(me.hero==='archeon'){if(me.ds||me.rooted)return;me.ds=1;me.dsn=0;me.sf=me.f;dashHold=now+600;predDash=now}snd(me.hero==='thor'||me.hero==='archeon'?'dash':me.hero==='brute'?'quake':me.hero==='trapper'?'trapset':me.hero==='support'?'heal':'gas');pred2=now;abCd2=hd.ab2.cooldown;predAb2At=now}}
+  else if(k==='c'){if(abCd2>.02||(me.hero==='thor'&&jv))return;if(me.hero==='archeon'){if(me.ds||me.rooted)return;drawStart=0;me.ds=1;me.dsn=0;me.sf=me.f;dashHold=now+600;predDash=now}snd(me.hero==='thor'||me.hero==='archeon'?'dash':me.hero==='brute'?'quake':me.hero==='trapper'?'trapset':me.hero==='support'?'heal':'gas');pred2=now;abCd2=hd.ab2.cooldown;predAb2At=now}}
 const netAct=(k,a)=>{wsSend({t:'act',k,a});predictAct(k,a,performance.now())};
 const flushNow=()=>{if(net&&running&&me)sendActions(netAct)}; // send a press right away instead of waiting for the next tick
-function sendActions(put){if(queuedAttack!==null){put('a',queuedAttack);queuedAttack=null}if(queuedAbility!==null){put('b',queuedAbility);queuedAbility=null}if(queuedAb2){put('c','auto');queuedAb2=false}if(queuedUlt){put('u',0);queuedUlt=false}}
+function sendActions(put){if(queuedDraw){put('d',0);queuedDraw=false}if(queuedAttack!==null){put('a',queuedAttack);queuedAttack=null}if(queuedAbility!==null){put('b',queuedAbility);queuedAbility=null}if(queuedAb2){put('c','auto');queuedAb2=false}if(queuedUlt){put('u',0);queuedUlt=false}}
 function tick(now){if(!me)return;const[mx,my]=moveVector();
   if(net){prevMe={x:me.x,y:me.y};cooldown=Math.max(0,cooldown-DT);abCd=Math.max(0,abCd-DT);abCd2=Math.max(0,abCd2-DT);me.rooted=me.rootEnd>now;
     if(me.hp>0){if(me.ds){if(me.dsn<CHARGE.ticks){const ar=me.hero==='archeon',st=(ar?ARCH.dash:CHARGE.dist)/CHARGE.ticks,nx=me.x+Math.cos(me.sf)*st,ny=me.y+Math.sin(me.sf)*st;me.dsn++;const stop=!ar&&bots.some(t=>t.hp>0&&t.team!==me.team&&Math.hypot(t.x-nx,t.y-ny)<RADIUS*2);if(stop||(ar?blocked:hardBlocked)(nx,ny,RADIUS))me.dsn=CHARGE.ticks;else{me.x=nx;me.y=ny}}me.m='run';me.f=me.sf;if(me.dsn>=CHARGE.ticks)me.ds=0}
