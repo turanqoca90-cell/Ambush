@@ -99,7 +99,7 @@ function onFrame(c, op, fin, data) {
     try { onMessage(c, data.toString('utf8')); } catch (e) { console.error('message error', e); }
   } else if (op === 8) { try { c.socket.write(frame(8, Buffer.alloc(0))); } catch {} kill(c); }
   else if (op === 9) { try { c.socket.write(frame(10, data)); } catch {} }
-  else if (op === 10) { /* pong: lastSeen already updated */ }
+  else if (op === 10) { if (data.length === 8) { const r = Date.now() - data.readDoubleBE(0); if (r >= 0 && r < 5000) c.rtt = c.rtt === undefined ? r : c.rtt * .8 + r * .2; } }
   else kill(c); // binary / fragmented messages are not used by the game
 }
 setInterval(() => { for (const c of clients) c.msgs = 0; }, 1000);
@@ -110,6 +110,8 @@ setInterval(() => {
     try { c.socket.write(frame(9, Buffer.alloc(0))); } catch {}
   }
 }, 20000);
+
+setInterval(() => { const b = Buffer.alloc(8); b.writeDoubleBE(Date.now()); for (const c of clients) if (c.room && c.room.match) { try { c.socket.write(frame(9, b)); } catch {} } }, 1000); // measure each player's ping
 
 // ---------------------------------------------------------------- rooms / lobby
 // A room has 12 slots: 0-5 = team A, 6-11 = team B. A slot holds null, a human or an AI.
@@ -188,7 +190,7 @@ function onMessage(c, text) {
       const x = +m.x, y = +m.y; if (!isFinite(x) || !isFinite(y)) return;
       const l = Math.hypot(x, y), k = l > 1 ? 1 / l : 1;
       u.inq.push({ s: m.s | 0, x: x * k, y: y * k }); if (u.inq.length > 10) u.inq.shift();
-    } else if (m.t === 'act' && 'abuc'.includes(m.k) && m.k.length === 1 && (m.a === 'auto' || (typeof m.a === 'number' && isFinite(m.a)))) {
+    } else if (m.t === 'act' && 'abucd'.includes(m.k) && m.k.length === 1 && (m.a === 'auto' || (typeof m.a === 'number' && isFinite(m.a)))) {
       if (u.q.length < 4) u.q.push([m.k, m.a]);
     }
     return;
@@ -226,7 +228,7 @@ setInterval(() => {
     const m = room.match; if (!m) continue;
     try { m.tick(); } catch (e) { console.error('match error', e); room.match = null; for (const p of humans(room)) send(p.c, { t: 'end' }); sendLobby(room); continue; }
     if (m.done) { room.match = null; for (const p of humans(room)) send(p.c, { t: 'end' }); sendLobby(room); continue; }
-    for (const p of humans(room)) { const u = m.byId(p.id); if (u) send(p.c, m.snap(u.team, p.id)); }
+    for (const p of humans(room)) { const u = m.byId(p.id); if (u) u.lag = Math.min(250, (p.c.rtt || 0) + 100); if (u) send(p.c, m.snap(u.team, p.id)); }
     m.ev = [];
   }
 }, Math.round(1000 / S.TICK_RATE));

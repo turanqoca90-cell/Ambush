@@ -6,15 +6,19 @@ const ULT={name:'Shadow Clone',hp:30,duration:10000,damage:15,cooldown:.6,rate:.
 const CHARGE={damage:20,cooldown:6,dist:240,ticks:8}; // BRUTE ability: dash `dist` px in `ticks` ticks, stops at the first enemy / wall
 const QUAKE={damage:35,radius:170}; // BRUTE ultimate: shock wave around the Brute
 const TRAP={damage:25,root:1200,radius:30,arm:600,max:3,place:70,cooldown:6}; // TRAPPER ability: hidden bear trap, bites the first enemy that steps on it
-const THOR={swing:25,punch:10,punchCd:.26,punchRange:56,throw:10,recall:10,speed:1150,range:620,reach:2400,radius:11,rspeed:780,cooldown:2,recallCd:3,bolt:28,boltR:380,root:900,charge:1100}; // THOR: hammer swing / punch without hammer / throw / recall / lightning ultimate
+const THOR={swing:25,punch:10,punchCd:.26,punchRange:56,throw:10,recall:10,speed:1150,range:620,reach:2400,radius:11,rspeed:780,cooldown:6,recallCd:3,bolt:28,boltR:380,root:900,charge:1100}; // THOR: hammer swing / punch without hammer / throw / recall / lightning ultimate
 const JAV={damage:30,cooldown:1.5,speed:720,range:560,radius:7,pick:30}; // TRAPPER ability (aimed button): throw the javelin, then walk over it to pick it up again
 const VOLLEY={n:5,damage:16,spread:.12,speed:760,range:480}; // TRAPPER ultimate: fan of spears (not picked up again)
-const GAS={radius:112,solid:7500,fade:2500,life:10000,cooldown:14,range:190}; // NINJA ability 2 (plain button): smoke bomb, 5x5 tiles (160 px) circle, solid 7.5 s then shrinks away over 2.5 s
+const GAS={radius:150,solid:7500,fade:2500,life:10000,cooldown:14,range:190}; // NINJA ability 2 (plain button): smoke bomb, 5x5 tiles (160 px) circle, solid 7.5 s then shrinks away over 2.5 s
 const STOMP={damage:10,radius:125,push:120,cooldown:9}; // BRUTE ability 2 (plain button): Stomp, hurts + knocks back + interrupts nearby enemies, lights barrels
 const BARREL={damage:35,radius:105,fuse:350,chain:220}; // explosive barrels: blast hurts EVERYONE in range (needs line of sight), breaks crates, chains to other barrels
 const HEAL={amount:35,speed:520,range:430,radius:8,cooldown:2.5}; // SUPPORT ability (aimed): heal orb, heals the first wounded teammate it touches
 const MEND={radius:95,life:3500,every:500,amount:7,cooldown:14}; // SUPPORT ability 2 (plain button): mending field that heals teammates standing in it
 const REVIVE={hp:.5,heal:45,radius:240}; // SUPPORT ultimate: bring back a dead teammate at half health (no dead teammate: heal everyone nearby)
+const ARCH={lv:[{dmg:12,range:260,speed:620},{dmg:20,range:380,speed:760},{dmg:30,range:520,speed:920}],draw:[450,900],cd:.5,radius:6,dash:170}; // ARCHEON bow: 3 draw levels (ms to reach level 2 / 3), dash
+const FIRE={damage:10,burn:6,ticks:4,every:1000,cooldown:8,speed:760,range:420,radius:8}; // ARCHEON ability: fire arrow + burn per second
+const BIG={damage:55,speed:900,range:1500,radius:30}; // ARCHEON ultimate
+const DASHCD=7; // ARCHEON dash cooldown (s)
 const BUSH_MULT=1.35; // NINJA passive: faster while standing in a bush
 // ---- heroes: stats + the texts the Characters panel shows. Add new heroes here. ----
 const HEROES={
@@ -23,7 +27,7 @@ const HEROES={
     basic:{name:'Kick',text:'Quick melee kick. 15 damage, short range, very fast: bam, wait, bam, wait.'},
     passive:{name:'Bush Runner',text:'Moves 35% faster while standing in a bush.'},
     ab:{name:'Shuriken',label:'THROW',cooldown:ABIL.cooldown,range:ABIL.range,text:'Throw a star: 15 damage, 2 s cooldown. Hold the button and drag to aim, or tap to auto-aim.'},
-    ab2:{name:'Smoke Bomb',label:'SMOKE',cooldown:GAS.cooldown,text:'Tap to lob a smoke bomb. It fills a big round area (about 7x7 tiles) with thick smoke for about 7 s, then slowly thins away. Your team sees inside it; enemies cannot see anyone in it (attacking or standing right next to someone gives you away). 14 s cooldown.'},
+    ab2:{name:'Smoke Bomb',label:'SMOKE',cooldown:GAS.cooldown,text:'Tap to lob a smoke bomb. It fills a big round area (about 9x9 tiles) with thick smoke for about 7 s, then slowly thins away. Your team sees through it; enemies cannot see your team inside it (attacking or standing right next to someone gives you away), and an enemy standing in it sees none of your team at all. 14 s cooldown.'},
     ult:{name:'Shadow Clone',label:'CLONE',text:'A clone fights beside you for 10 s (30 HP, 15 damage kicks). Charges over time and by dealing damage.'}},
   brute:{id:'brute',name:'Bruno',role:'Tank',color:'#c8672c',tag:'Slow and sturdy. Smashes into fights and punishes anyone who gets close.',
     hp:120,armor:.05,damage:30,range:78,halfArc:1.15,cooldown:.95,swingMs:260,windup:100,walk:80,run:165,autoAim:230,
@@ -40,10 +44,10 @@ const HEROES={
     ab2:{name:'Bear Trap',label:'TRAP',cooldown:TRAP.cooldown,text:'Tap to plant a hidden trap at your feet (max 3, the oldest goes). The first enemy to step on it takes 25 damage and is rooted for 1.2 s. 6 s cooldown.'},
     ult:{name:'Spear Volley',label:'VOLLEY',text:'Fire a fan of 5 spears at the nearest enemy (or straight ahead), 16 damage each (closer = more of them hit). Charges over time and by dealing damage.'}}};
 HEROES.thor={id:'thor',name:'Thor',role:'Tank',color:'#3b6fc8',tag:'God of thunder. Slow, huge hammer blows, a throwable hammer, and punches when it is gone.',
-  hp:125,armor:.05,damage:THOR.swing,range:88,halfArc:1.2,cooldown:1.25,swingMs:340,windup:280,walk:82,run:168,autoAim:230,
+  hp:125,armor:.05,damage:THOR.swing,range:88,halfArc:1.2,cooldown:1.25,swingMs:340,windup:280,walk:74,run:150,autoAim:230,
   basic:{name:'Hammer Swing',text:'Slow, heavy swing: 25 damage in a wide arc. With no hammer in hand you punch instead: fast 10 damage hits at short range.'},
   passive:{name:'Stormborn',text:'Takes 5% less damage from everything.'},
-  ab:{name:'Hammer Throw',label:'HAMMER',cooldown:THOR.cooldown,range:THOR.range,text:'Hurl your hammer in a straight line, very fast. It tears through every enemy in its path (10 damage each) until it slams into a wall, then lies there. Walk over it to pick it up, or recall it. Hold and drag to aim, tap to auto-aim.'},
+  ab:{name:'Hammer Throw',label:'HAMMER',cooldown:THOR.cooldown,range:THOR.range,text:'Hurl your hammer in a straight line, very fast. It tears through every enemy in its path (10 damage each) until it slams into a wall, then lies there. Walk over it to pick it up, or recall it. 6 s cooldown. Hold and drag to aim, tap to auto-aim.'},
   ab2:{name:'Recall',label:'RECALL',cooldown:THOR.recallCd,text:'Tap to call your hammer back to your hand. It flies straight to you through walls and hits every enemy on the way for 10 damage. Works in flight or on the ground. 3 s cooldown.'},
   ult:{name:'Thunder Strike',label:'STRIKE',text:'Raise your hammer: a blue circle spreads around you for 1.1 s (you cannot move), then lightning strikes you and every enemy inside the circle, even behind walls: 28 damage and rooted for 0.9 s. Also snaps your hammer back into your hand. Charges over time and by dealing damage.'}};
 HEROES.support={id:'support',name:'Nurse',role:'Support',color:'#d9558f',tag:'Keeps the squad alive. Heals from range and can bring a fallen teammate back.',
@@ -53,6 +57,13 @@ HEROES.support={id:'support',name:'Nurse',role:'Support',color:'#d9558f',tag:'Ke
     ab:{name:'Heal Orb',label:'HEAL',cooldown:HEAL.cooldown,range:HEAL.range,text:'Throw a glowing orb that heals the first wounded teammate it touches for 35 HP. 2.5 s cooldown. Hold and drag to aim, or tap to auto-aim the most hurt-looking teammate. Healing charges your ultimate.'},
     ab2:{name:'Mending Field',label:'FIELD',cooldown:MEND.cooldown,text:'Tap to drop a field at your feet for 3.5 s: you and teammates inside heal 7 HP every half second. 14 s cooldown.'},
     ult:{name:'Second Wind',label:'REVIVE',text:'Bring a fallen teammate back at half health, next to you. If nobody has fallen, heal every teammate within 240 px for 45. Charges over time, by dealing damage and by healing.'}};
+HEROES.archeon={id:'archeon',name:'Archeon',role:'Archer',color:'#2f8f7a',tag:'Patient marksman. The longer the draw, the farther the arrow.',
+  hp:90,armor:0,damage:ARCH.lv[0].dmg,range:ARCH.lv[1].range,halfArc:.3,cooldown:ARCH.cd,swingMs:200,walk:88,run:180,autoAim:380,
+  basic:{name:'Longbow',text:'Hold to draw through 3 levels: 12 / 20 / 30 damage, each flying farther. Release to shoot.'},
+  passive:{name:'Marksman',text:'A fully drawn arrow flies the farthest and fastest.'},
+  ab:{name:'Fire Arrow',label:'FIRE',cooldown:FIRE.cooldown,range:FIRE.range,text:'Instant burning arrow: 10 damage, then 6 per second for 4 s. 8 s cooldown.'},
+  ab2:{name:'Escape Dash',label:'DASH',cooldown:DASHCD,text:'Launch yourself the way you are facing. 7 s cooldown.'},
+  ult:{name:'Titan Arrow',label:'TITAN',text:'A huge arrow that flies very far, pierces every enemy for 55 damage and smashes through walls and crates. Charges over time and by dealing damage.'}};
 const HERO=HEROES.ninja,BUSHSP={walk:HERO.walk*BUSH_MULT,run:HERO.run*BUSH_MULT};
 const heroOf=u=>HEROES[u.hero]||HERO;
 const spOf=u=>u.hero==='ninja'&&inBush(u)?BUSHSP:heroOf(u); // movement speeds of a unit
