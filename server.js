@@ -29,7 +29,7 @@ const server = http.createServer((req, res) => {
       res.end(buf);
     });
   } else if (url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok');
+    res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok ' + statLine());
   } else {
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found');
   }
@@ -222,15 +222,42 @@ function onMessage(c, text) {
   }
 }
 
-// ---------------------------------------------------------------- match loop: 30 Hz simulation, snapshots at 30 Hz (every tick, less delay)
-setInterval(() => {
+// ---------------------------------------------------------------- match loop
+// The simulation clock only moves when a tick runs, so a loop that runs late makes the WHOLE game slow motion
+// (bow draws, cooldowns, dashes all take longer in real time). This loop is tied to the wall clock instead:
+// if it falls behind it runs extra ticks to catch up (max MAX_CATCHUP per pass), and sends ONE snapshot per pass.
+const TICK_MS = 1000 / S.TICK_RATE, MAX_CATCHUP = 4;
+let nextTick = Date.now(), stTicks = 0, stBusy = 0, stMax = 0, stDropped = 0, stLast = Date.now(), stTps = 0, stAvg = 0;
+function statLine() { return 'ticks/s=' + stTps.toFixed(1) + ' avg=' + stAvg.toFixed(1) + 'ms max=' + stMax.toFixed(0) + 'ms dropped=' + stDropped + ' rooms=' + rooms.size + ' clients=' + clients.size; }
+function endMatch(room) { room.match = null; for (const p of humans(room)) send(p.c, { t: 'end' }); sendLobby(room); }
+function stepRooms() { // one simulation tick for every running match
   for (const room of rooms.values()) {
     const m = room.match; if (!m) continue;
-    try { m.tick(); } catch (e) { console.error('match error', e); room.match = null; for (const p of humans(room)) send(p.c, { t: 'end' }); sendLobby(room); continue; }
-    if (m.done) { room.match = null; for (const p of humans(room)) send(p.c, { t: 'end' }); sendLobby(room); continue; }
-    for (const p of humans(room)) { const u = m.byId(p.id); if (u) u.lag = Math.min(250, (p.c.rtt || 0) + 100); if (u) send(p.c, m.snap(u.team, p.id)); }
+    for (const p of humans(room)) { const u = m.byId(p.id); if (u) u.lag = Math.min(250, (p.c.rtt || 0) + 100); }
+    try { m.tick(); } catch (e) { console.error('match error', e); endMatch(room); continue; }
+    if (m.done) endMatch(room);
+  }
+}
+function sendSnaps() {
+  for (const room of rooms.values()) {
+    const m = room.match; if (!m) continue;
+    for (const p of humans(room)) { const u = m.byId(p.id); if (u) send(p.c, m.snap(u.team, p.id)); }
     m.ev = [];
   }
-}, Math.round(1000 / S.TICK_RATE));
+}
+setInterval(() => {
+  const t0 = Date.now();
+  if (nextTick > t0) return;
+  let n = 0;
+  while (nextTick <= t0 && n < MAX_CATCHUP) { stepRooms(); nextTick += TICK_MS; n++; }
+  if (nextTick <= t0) { stDropped += Math.floor((t0 - nextTick) / TICK_MS) + 1; nextTick = t0 + TICK_MS; } // hopelessly behind: drop the backlog instead of spiralling
+  sendSnaps();
+  const dt = Date.now() - t0; stTicks += n; stBusy += dt; if (dt > stMax) stMax = dt;
+  if (t0 - stLast >= 5000) {
+    stTps = stTicks * 1000 / (t0 - stLast); stAvg = stTicks ? stBusy / stTicks : 0;
+    if (rooms.size && (stTps < 27 || stAvg > 15 || stMax > 60)) console.warn('slow match loop: ' + statLine());
+    stTicks = stBusy = stMax = 0; stLast = t0;
+  }
+}, 5);
 
 server.listen(PORT, () => console.log('Project Ambush listening on port ' + PORT));
